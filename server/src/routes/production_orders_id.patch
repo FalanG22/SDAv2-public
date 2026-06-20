@@ -1,0 +1,40 @@
+--- server/src/routes/production.ts	2023-10-04 12:00:00.000000000 +0000
++++ server/src/routes/production.ts	2023-10-04 12:00:00.000000000 +0000
+@@ -931,6 +931,34 @@
+ });
+ 
++// Obtener una orden específica por ID (incluso sub-órdenes)
++router.get('/orders/:id', async (req: Request, res: Response) => {
++    const empresaId = getEmpresaId(req);
++    const { id } = req.params;
++    try {
++        const sql = `
++            SELECT po.*, 
++                   (SELECT COUNT(*) FROM stock_reservations sr 
++                    WHERE sr.order_type = 'production_order' AND sr.order_id = po.id AND sr.status = 'active') as reservation_count,
++                   (SELECT COUNT(*) FROM production_orders child WHERE child.parent_order_id = po.id) as sub_orders_count,
++                   (SELECT COUNT(*) FROM production_orders child WHERE child.parent_order_id = po.id AND child.status != 'Completada') as pending_sub_orders,
++                   (SELECT json_agg(poi.*) FROM (
++                       SELECT i.*, r.name as recipe_name, 
++                               COALESCE(a.name, ri.name) as product_name,
++                               COALESCE(v.barcode, ri.sku, '') as product_sku
++                       FROM production_order_items i
++                       JOIN recipes r ON i.recipeid = r.id
++                       LEFT JOIN variants v ON r.variantid = v.id
++                       LEFT JOIN articles a ON v.articleid = a.id
++                       LEFT JOIN inputs ri ON r.input_id = ri.id
++                       WHERE i.order_id = po.id
++                   ) poi) as items
++            FROM production_orders po
++            WHERE po.id = $1 AND po.empresa_id = $2
++        `;
++        const result = await query(sql, [id, empresaId]);
++        if (result.rows.length === 0) return res.status(404).json({ error: 'Orden no encontrada' });
++        res.json(result.rows[0]);
++    } catch (err: any) {
++        res.status(500).json({ error: 'Error al obtener la orden', details: err.message });
++    }
++});
++
+ // Obtener reservas activas de una orden
+ router.get('/orders/:id/reservations', async (req: Request, res: Response) => {

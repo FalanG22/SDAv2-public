@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<loginTicketRequest version="1.0">
+    <header>
+        <uniqueId>1776600266</uniqueId>
+        <generationTime>2026-04-19T11:54:26.324Z</generationTime>
+        <expirationTime>2026-04-19T12:14:26.324Z</expirationTime>
+    </header>
+    <service>wsfe</service>
+</loginTicketRequest>

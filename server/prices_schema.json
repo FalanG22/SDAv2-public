@@ -1,0 +1,37 @@
+[
+  {
+    "column_name": "id",
+    "is_nullable": "NO",
+    "column_default": "nextval('prices_id_seq'::regclass)"
+  },
+  {
+    "column_name": "empresa_id",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "column_name": "variantid",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "column_name": "price",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "column_name": "validfrom",
+    "is_nullable": "YES",
+    "column_default": "CURRENT_TIMESTAMP"
+  },
+  {
+    "column_name": "pricelistid",
+    "is_nullable": "YES",
+    "column_default": "1"
+  },
+  {
+    "column_name": "inputid",
+    "is_nullable": "YES",
+    "column_default": null
+  }
+]

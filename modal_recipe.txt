@@ -1,0 +1,152 @@
+            {/* RECIPE COMPOSITION MODAL */}
+            {selectedRecipe && (
+                <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[60] flex items-center justify-center p-4 animate-in fade-in duration-300">
+                    <div className="bg-white rounded-[3rem] w-full max-w-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300">
+                        {/* Header - Fixed */}
+                        <div className="px-10 py-8 border-b border-slate-50 flex justify-between items-start bg-white z-10">
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 bg-indigo-600 rounded-[1.5rem] flex items-center justify-center text-white shadow-xl shadow-indigo-200">
+                                    <Layers size={28} />
+                                </div>
+                                <div>
+                                    <h2 className="text-2xl font-black text-slate-800 tracking-tight">Estructura de Receta</h2>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">{selectedRecipe.name}</span>
+                                        <div className="w-1 h-1 bg-slate-300 rounded-full" />
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">{selectedRecipe.product_sku || selectedRecipe.input_sku || 'S/SKU'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onClick={() => { setSelectedRecipe(null); setRecipeItems([]); }} className="w-10 h-10 bg-slate-50 text-slate-300 hover:bg-rose-50 hover:text-rose-500 rounded-xl flex items-center justify-center transition-all focus:outline-none"><X size={20} /></button>
+                        </div>
+
+                        {/* Scrolling Content */}
+                        <div className="flex-1 overflow-y-auto px-10 py-6 custom-scrollbar scroll-smooth">
+                            <div className="grid grid-cols-2 gap-6 mb-10">
+                                <div className="bg-slate-50/50 p-6 rounded-[2rem] border border-slate-100 shadow-inner">
+                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Lote Base Fabricado</p>
+                                    <p className="text-2xl font-black text-slate-800 tracking-tighter">{selectedRecipe.qty_produced} <span className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">unidades</span></p>
+                                </div>
+                                <div className="bg-indigo-50/30 p-6 rounded-[2rem] border border-indigo-100/50 shadow-inner">
+                                    <p className="text-[9px] font-black text-indigo-400 uppercase tracking-widest mb-1">Costo Unitario Resultante</p>
+                                    <p className="text-2xl font-black text-indigo-600 tracking-tighter">{fmtCost(Number(selectedRecipe.cost_per_unit || 0))}</p>
+                                </div>
+                            </div>
+
+                            {recipeItems.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center py-20 text-slate-300">
+                                    <div className="w-12 h-12 border-4 border-slate-100 border-t-indigo-600 rounded-full animate-spin mb-4" />
+                                    <p className="text-[10px] font-black uppercase tracking-widest">Analizando Composición...</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-10">
+                                    <section>
+                                        <div className="flex items-center gap-2 mb-6 px-4">
+                                            <div className="w-2 h-2 bg-indigo-600 rounded-full" />
+                                            <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-widest">Suministros y Materiales (MP / SE)</h3>
+                                        </div>
+                                        <div className="space-y-3">
+                                            {recipeItems.map((item, idx) => {
+                                                const isSE = !item.inputid || item.input_type === 'SE' || item.child_recipeid;
+                                                const unitCost = Number(item.input_cost || item.cost || 0);
+                                                const subtotal = Number(item.quantity) * unitCost;
+                                                
+                                                return (
+                                                    <div key={idx} className={`flex items-center justify-between p-5 rounded-[2rem] border transition-all ${isSE ? 'bg-amber-50/20 border-amber-100' : 'bg-white border-slate-100 shadow-sm hover:shadow-md'}`}>
+                                                        <div className="flex items-center gap-4">
+                                                            <div className={`w-12 h-12 rounded-[1.2rem] flex items-center justify-center ${isSE ? 'bg-amber-100 text-amber-600' : 'bg-slate-50 text-slate-400'}`}>
+                                                                {isSE ? <Layers size={20} /> : <Package size={20} />}
+                                                            </div>
+                                                            <div>
+                                                                <div className="flex items-center gap-2">
+                                                                    <p className="text-[13px] font-black text-slate-800 uppercase tracking-tight">{item.input_name || item.child_product_name}</p>
+                                                                    <span className="text-[9px] font-bold text-slate-300 font-mono tracking-tighter">{item.input_sku || item.child_product_sku}</span>
+                                                                </div>
+                                                                <div className="flex items-center gap-2 mt-1">
+                                                                    <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-md ${isSE ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400'}`}>
+                                                                        {isSE ? 'Semielaborado' : 'Materia Prima'}
+                                                                    </span>
+                                                                    {item.child_recipe_name && <span className="text-[8px] font-bold text-amber-500 italic tracking-tight">★ {item.child_recipe_name}</span>}
+                                                                    <span className="text-[9px] font-bold text-slate-400 ml-2">
+                                                                        {fmtCost(unitCost)} / {item.unit || 'unid'}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex gap-10">
+                                                            <div className="text-right">
+                                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Cant x Lote</p>
+                                                                  <p className="text-[14px] font-black text-slate-800">{fmtQty(item.quantity, 3)} <span className="text-[9px] uppercase opacity-40">{item.unit || 'unid'}</span></p>
+                                                            </div>
+                                                            <div className="text-right min-w-[100px]">
+                                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Subtotal</p>
+                                                                <p className="text-[14px] font-black text-indigo-600">{fmtCost(subtotal)}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </section>
+
+                                    {selectedRecipe.labor && selectedRecipe.labor.length > 0 && (
+                                        <section className="mb-6">
+                                            <div className="flex items-center gap-2 mb-6 px-4">
+                                                <div className="w-2 h-2 bg-amber-500 rounded-full" />
+                                                <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-widest">Operaciones y Transformación</h3>
+                                            </div>
+                                            <div className="space-y-3">
+                                                {selectedRecipe.labor.map((lab: any, idx: number) => {
+                                                    const subtotal = Number(lab.quantity) * Number(lab.labor_unit_cost || 0);
+                                                    return (
+                                                        <div key={idx} className="flex items-center justify-between p-5 rounded-[2rem] border border-slate-100 bg-white shadow-sm hover:shadow-md transition-all">
+                                                            <div className="flex items-center gap-4">
+                                                                <div className="w-12 h-12 rounded-[1.2rem] bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                                                    <Users size={20} />
+                                                                </div>
+                                                                <div>
+                                                                    <p className="text-[13px] font-black text-slate-800 uppercase tracking-tight">{lab.labor_name}</p>
+                                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">{lab.sector_name || 'Operación General'}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex gap-10">
+                                                                  <div className="text-right">
+                                                                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Tiempo/Cant</p>
+                                                                      <p className="text-[14px] font-black text-slate-800">{fmtQty(lab.quantity)} <span className="text-[9px] uppercase opacity-40">{lab.labor_unit || 'unid'}</span></p>
+                                                                  </div>
+                                                                <div className="text-right min-w-[100px]">
+                                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Subtotal</p>
+                                                                    <p className="text-[14px] font-black text-indigo-600">{fmtCost(subtotal)}</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </section>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer - Fixed */}
+                        <div className="px-10 py-8 border-t border-slate-50 bg-slate-900 shadow-2xl z-10">
+                            <div className="flex justify-between items-center text-white">
+                                <div className="flex items-center gap-6">
+                                    <div className="w-16 h-16 bg-white/10 rounded-[1.5rem] flex items-center justify-center text-white">
+                                        <DollarSign size={32} />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block mb-1">Costo Total del Lote ({selectedRecipe.qty_produced} u)</span>
+                                        <span className="text-3xl font-black text-white tracking-tighter">{fmtCost(Number(selectedRecipe.cost_per_unit || 0) * Number(selectedRecipe.qty_produced || 1))}</span>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block mb-1">Costo por Unidad</span>
+                                    <span className="text-4xl font-black text-white tracking-tighter">{fmtCost(Number(selectedRecipe.cost_per_unit || 0))}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}

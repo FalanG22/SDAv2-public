@@ -1,0 +1,86 @@
+﻿[36mvite v4.5.14 [32mbuilding for production...[36m[39m
+transforming...
+[32mÔ£ô[39m 92 modules transformed.
+[32mÔ£ô built in 4.27s[39m
+npx : [31m[vite:esbuild] 
+Transform failed with 1 
+error:
+En línea: 1 Carácter: 1
++ npx vite build 2>&1 | 
+Out-File -Encoding utf8 
+build.txt
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: ([31m[v  
+  ite:esbu...d with 1 erro   
+ r::String) [], RemoteExc    
+eption
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+C:/APP/TALLECOLOR/client/src/
+components/Production.tsx:151
+4:37: ERROR: The character 
+"}" is not valid inside a 
+JSX element[39m
+file: [36mC:/APP/TALLECOLOR/
+client/src/components/Product
+ion.tsx:1514:37[39m
+[33m
+[33mThe character "}" is 
+not valid inside a JSX 
+element[33m
+1512|                        
+                          });
+1513|                        
+                      })()}
+1514|                        
+              )}
+   |                         
+              ^
+1515|                        
+          </tbody>
+1516|                        
+      </table>
+[39m
+[31merror during build:
+Error: Transform failed with 
+1 error:
+C:/APP/TALLECOLOR/client/src/
+components/Production.tsx:151
+4:37: ERROR: The character 
+"}" is not valid inside a 
+JSX element
+    at failureErrorWithLog (C
+:\APP\TALLECOLOR\client\node_
+modules\esbuild\lib\main.js:1
+649:15)
+    at C:\APP\TALLECOLOR\clie
+nt\node_modules\esbuild\lib\m
+ain.js:847:29
+    at 
+responseCallbacks.<computed> 
+(C:\APP\TALLECOLOR\client\nod
+e_modules\esbuild\lib\main.js
+:703:9)
+    at handleIncomingPacket (
+C:\APP\TALLECOLOR\client\node
+_modules\esbuild\lib\main.js:
+762:9)
+    at Socket.readFromStdout 
+(C:\APP\TALLECOLOR\client\nod
+e_modules\esbuild\lib\main.js
+:679:7)
+    at Socket.emit 
+(node:events:526:28)
+    at addChunk (node:interna
+l/streams/readable:315:12)
+    at readableAddChunk (node
+:internal/streams/readable:28
+9:9)
+    at Socket.Readable.push (
+node:internal/streams/readabl
+e:228:10)
+    at Pipe.onStreamRead (nod
+e:internal/stream_base_common
+s:190:23)[39m

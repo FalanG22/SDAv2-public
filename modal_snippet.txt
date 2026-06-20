@@ -1,0 +1,373 @@
+           {/* ORDER DETAIL MODAL */}
+            {selectedOrder && (
+                <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[60] flex items-center justify-center p-4 animate-in fade-in duration-300 print:p-0 print:bg-white print:backdrop-blur-none overflow-y-auto">
+                    {/* Outer container for rounded clipping */}
+                    <div className="bg-white rounded-[3rem] w-full max-w-3xl shadow-2xl border border-slate-100 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300 print:shadow-none print:border-none print:w-[21cm] print:h-auto print:max-h-none print:rounded-none">
+                        {/* Header - Fixed */}
+                        <div className="px-10 py-8 border-b border-slate-50 flex justify-between items-start bg-white z-10 print:hidden shrink-0">
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 bg-slate-900 rounded-[1.5rem] flex items-center justify-center text-white shadow-xl shadow-slate-200">
+                                    <ClipboardList size={28} />
+                                </div>
+                                <div>
+                                    <h2 className="text-2xl font-black text-slate-800 tracking-tight">Detalle de Operación #{selectedOrder.id}</h2>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className={`text-[10px] font-black uppercase tracking-widest ${
+                                            selectedOrder.status === 'Completada' ? 'text-emerald-600' :
+                                            selectedOrder.status === 'Cancelada' ? 'text-rose-500' :
+                                            'text-indigo-600'
+                                        }`}>{selectedOrder.status}</span>
+                                        <div className="w-1 h-1 bg-slate-300 rounded-full" />
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
+                                            {selectedOrder.createdat ? new Date(selectedOrder.createdat).toLocaleDateString() : '—'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button onClick={() => window.print()} className="h-10 px-4 bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white rounded-xl flex items-center gap-2 transition-all font-black text-[10px] uppercase tracking-widest shadow-sm">
+                                    <Printer size={16} /> Imprimir Hoja de Ruta
+                                </button>
+                                <button onClick={() => { setSelectedOrder(null); setOrderRequirements([]); setOrderLabor([]); setSelectedOrderChildren([]); }} className="w-10 h-10 bg-slate-50 text-slate-300 hover:bg-rose-50 hover:text-rose-500 rounded-xl flex items-center justify-center transition-all focus:outline-none"><X size={20} /></button>
+                            </div>
+                        </div>
+
+                        {/* Scrolling Content */}
+                        <div className="flex-1 overflow-y-auto px-10 py-6 custom-scrollbar scroll-smooth print:hidden">
+                            <div className="bg-slate-50/50 p-8 rounded-[2rem] border border-slate-100 mb-10 shadow-inner">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div>
+                                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Estrategia / Receta</p>
+                                        <p className="text-[14px] font-black text-slate-800 uppercase tracking-tight">{selectedOrder.recipe_name || (selectedOrder.items && selectedOrder.items[0]?.recipe_name)}</p>
+                                        <p className="text-[10px] font-bold text-indigo-600 uppercase mt-1 tracking-widest">
+                                            {selectedOrder.product_sku || (selectedOrder.items && selectedOrder.items[0]?.product_sku) || 'S/SKU'}
+                                        </p>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <div>
+                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Planificado</p>
+                                            <p className="text-xl font-black text-slate-800">{selectedOrder.qty_requested ?? (selectedOrder.items && selectedOrder.items[0]?.qty_requested)} <span className="text-[10px] opacity-40 lowercase">unid</span></p>
+                                        </div>
+                                        <ArrowRight className="text-slate-200" size={24} />
+                                        <div className="text-right">
+                                            <p className="text-[9px] font-black text-emerald-400 uppercase tracking-widest mb-1">Aprobado QA</p>
+                                            <div className="flex flex-col items-end">
+                                                <p className="text-xl font-black text-emerald-600 leading-none">
+                                                    {(() => {
+                                                        const qtyProd = (selectedOrder.qty_produced !== null && selectedOrder.qty_produced !== undefined) ? selectedOrder.qty_produced : (selectedOrder.items && selectedOrder.items[0]?.qty_produced !== null ? selectedOrder.items[0]?.qty_produced : null);
+                                                        const qtyRej = selectedOrder.items && selectedOrder.items[0]?.qty_rejected ? Number(selectedOrder.items[0].qty_rejected) : 0;
+                                                        
+                                                        if (qtyProd === null) return '—';
+                                                        return `${Number(qtyProd) - qtyRej}`;
+                                                    })()}
+                                                    <span className="text-[10px] opacity-40 lowercase ml-1">unid</span>
+                                                </p>
+                                                {(() => {
+                                                    const qtyRej = selectedOrder.items && selectedOrder.items[0]?.qty_rejected ? Number(selectedOrder.items[0].qty_rejected) : 0;
+                                                    return qtyRej > 0 ? (
+                                                        <p className="text-[9px] text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded font-black tracking-widest mt-1 border border-rose-100">
+                                                            {qtyRej} Rechazados
+                                                        </p>
+                                                    ) : null;
+                                                })()}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {loadingOrderDetails ? (
+                                <div className="flex flex-col items-center justify-center py-20 text-slate-300">
+                                    <div className="w-12 h-12 border-4 border-slate-100 border-t-indigo-600 rounded-full animate-spin mb-4" />
+                                    <p className="text-[10px] font-black uppercase tracking-widest">Recuperando Inventario Reservado...</p>
+                                </div>
+                            ) : orderRequirements.length === 0 ? (
+                                <div className="text-center py-16 bg-slate-50/50 border border-dashed border-slate-200 rounded-[2rem]">
+                                    <Package className="mx-auto text-slate-200 mb-4" size={40} />
+                                    <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Sin registros de suministros activos</p>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="space-y-3">
+                                        <div className="flex items-center gap-2 mb-4 px-4">
+                                            <div className="w-2 h-2 bg-indigo-600 rounded-full" />
+                                            <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-widest">Reservas de Gestión y Stock</h3>
+                                        </div>
+                                        {orderRequirements.map((item, idx) => (
+                                            <div key={idx} className="flex items-center justify-between p-5 rounded-[2rem] border border-slate-100 bg-white shadow-sm hover:shadow-md transition-all">
+                                                <div className="flex items-center gap-4">
+                                                    <div className={`w-12 h-12 rounded-[1.2rem] flex items-center justify-center ${item.status === 'consumed' ? 'bg-emerald-50 text-emerald-600' : item.status === 'cancelled' ? 'bg-rose-50 text-rose-500' : 'bg-slate-50 text-slate-400'}`}>
+                                                        <Package size={20} />
+                                                    </div>
+                                                    <div>
+                                                        <div className="flex items-center gap-2">
+                                                            <p className="text-[13px] font-black text-slate-800 uppercase tracking-tight">{item.input_name}</p>
+                                                            <span className="text-[9px] font-bold text-slate-300 font-mono tracking-tighter">{item.sku}</span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 mt-1">
+                                                            <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-md ${item.status === 'consumed' ? 'bg-emerald-100 text-emerald-600' : item.status === 'active' ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-400'}`}>
+                                                                {item.status === 'active' ? 'Reservado' : item.status === 'consumed' ? 'Consumido' : 'Cancelado'}
+                                                            </span>
+                                                            <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-md ${item.input_type === 'SE' ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400'}`}>
+                                                                {item.input_type === 'SE' ? 'Semielaborado' : 'Materia Prima'}
+                                                            </span>
+                                                            <span className="text-[9px] font-bold text-slate-400 ml-2">
+                                                                {fmtCost(item.unit_cost)} / {item.unit || 'unid'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right flex items-center gap-6">
+                                                    <div className="text-right">
+                                                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Costo Estimado</p>
+                                                        <p className="text-[13px] font-black text-slate-800 tracking-tight leading-none mb-2">{fmtCost(Number(item.quantity) * Number(item.unit_cost))}</p>
+                                                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Cantidad</p>
+                                                          <p className="text-[13px] font-black text-slate-800 leading-none">{fmtQty(item.quantity, 3)} <span className="text-[9px] uppercase opacity-40">{item.unit || 'unid'}</span></p>
+                                                    </div>
+                                                    {item.input_type === 'SE' && item.recipe_id && item.status === 'active' && !item.sub_order_generated && (
+                                                        <button
+                                                            onClick={() => {
+                                                                const recipe = recipes.find(r => r.id === item.recipe_id);
+                                                                if (recipe && recipe.id) {
+                                                                      setOrderItemsToAdd([{
+                                                                          recipeid: recipe.id as number,
+                                                                          qty_requested: Number(item.quantity),
+                                                                          name: recipe.name,
+                                                                          result_name: item.input_name,
+                                                                          is_child: true
+                                                                      }]);
+                                                                    setParentOrderId(selectedOrder?.id || null);
+                                                                    setIsOrderModalOpen(true);
+                                                                    setSelectedOrder(null);
+                                                                }
+                                                            }}
+                                                            className="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all hover:-translate-y-0.5 active:scale-95"
+                                                            title="Disparar Orden de Producción para este Semielaborado"
+                                                        >
+                                                            <Zap size={16} fill="currentColor" />
+                                                        </button>
+                                                    )}
+                                                    {item.input_type === 'SE' && item.recipe_id && item.status === 'active' && item.sub_order_generated && (
+                                                        <div className="flex items-center gap-1 text-[8px] font-black text-emerald-500 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-tighter">
+                                                            <Check size={8} /> Sub-OP
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {orderLabor.length > 0 && (
+                                        <div className="space-y-3 mt-6">
+                                            <div className="flex items-center gap-2 mb-4 px-4">
+                                                <div className="w-2 h-2 bg-amber-500 rounded-full" />
+                                                <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-widest">Mano de Obra y Procesos</h3>
+                                            </div>
+                                            {orderLabor.map((lab, idx) => (
+                                                <div key={idx} className="flex items-center justify-between p-5 rounded-[2rem] border border-slate-100 bg-white shadow-sm transition-all">
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="w-12 h-12 rounded-[1.2rem] bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                                            <Activity size={20} />
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-[13px] font-black text-slate-800 uppercase tracking-tight">{lab.labor_name}</p>
+                                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">
+                                                                {lab.labor_type} {lab.sector_name ? `• ${lab.sector_name}` : ''}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                      <div className="text-right">
+                                                          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Costo Operativo</p>
+                                                          <p className="text-[13px] font-black text-slate-800 tracking-tight leading-none mb-2">{fmtCost(lab.scaled_cost)}</p>
+                                                          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Ejecución</p>
+                                                          <p className="text-[13px] font-black text-slate-800 leading-none">{fmtQty(lab.scaled_quantity)} <span className="text-[9px] uppercase opacity-40">{lab.labor_unit || 'unid'}</span></p>
+                                                      </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </div>
+
+                        {/* Footer - Fixed */}
+                        <div className="px-10 py-8 border-t border-slate-50 flex justify-between items-center bg-white z-10 print:hidden shrink-0">
+                            <div>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Inversión Estimada</p>
+                                <p className="text-4xl font-black text-slate-900 tracking-tighter">{fmtCost(selectedOrder.cost_estimated)}</p>
+                            </div>
+                            {selectedOrder.status === 'Completada' && (
+                                <div className="text-right">
+                                    <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">Costo Real Final</p>
+                                    <p className="text-4xl font-black text-emerald-600 tracking-tighter">{fmtCost(Number(selectedOrder.cost_real))}</p>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* --- PRINTABLE VIEW (A4 HOJA DE RUTA) --- */}
+                        {createPortal(
+                            <div id="printable-op-route" className="hidden print:block w-full text-black bg-white font-sans absolute top-0 left-0 m-0 p-0 z-[9999]">
+                                <style type="text/css" media="print">
+                                    {`
+                                        @page { size: A4 portrait; margin: 1cm; }
+                                        #root { display: none !important; }
+                                        body { 
+                                            background: white !important; 
+                                            margin: 0 !important; 
+                                            padding: 0 !important; 
+                                            -webkit-print-color-adjust: exact; 
+                                            print-color-adjust: exact; 
+                                        }
+                                        /* Eliminar los hacks de escalado y usar layout natural */
+                                        .print-page-content {
+                                            width: 100%;
+                                            box-sizing: border-box;
+                                            border-bottom: 2px dashed #cbd5e1;
+                                            padding-bottom: 1.5cm;
+                                            margin-bottom: 1.5cm;
+                                            page-break-inside: avoid;
+                                        }
+                                        .print-page-content:last-child {
+                                            border-bottom: none;
+                                            margin-bottom: 0;
+                                            padding-bottom: 0;
+                                        }
+                                        .op-content-wrapper {
+                                            width: 100%;
+                                        }
+                                        /* Asegurar que las cajas no se partan a la mitad entre hojas */
+                                        .break-inside-avoid {
+                                            page-break-inside: avoid;
+                                        }
+                                    `}
+                                </style>
+
+                                {/* CONTENIDO MULTINIVEL (Madre e Hijas) */}
+                            {[ { order: selectedOrder, reqs: orderRequirements, labor: orderLabor }, ...selectedOrderChildren ].map((block, idx) => {
+                                const o = block.order;
+                                const reqs = block.reqs || [];
+                                const labor = block.labor || [];
+
+                                return (
+                                <div key={idx} className="print-page-content">
+                                  <div className="op-content-wrapper">
+                                    {/* Encabezado */}
+                                    <div className="border-b-[3px] border-black pb-4 mb-6 flex justify-between items-end">
+                                        <div>
+                                            <h1 className="text-3xl font-black uppercase tracking-tighter">
+                                                {idx === 0 ? 'ORDEN DE PRODUCCIÓN (PT)' : 'ORDEN COMPONENTE (SE)'}
+                                            </h1>
+                                            <p className="text-sm font-bold mt-1 text-gray-600">
+                                                OP #{o.id} • {o.createdat ? new Date(o.createdat).toLocaleDateString() : '—'} 
+                                                {idx > 0 && ` (Asociada a OP #${selectedOrder.id})`}
+                                            </p>
+                                        </div>
+                                        <div className="text-right border border-black p-3 rounded-lg min-w-[200px]">
+                                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Producto a Fabricar</p>
+                                            <p className="text-lg font-black leading-tight uppercase">{o.recipe_name || (o.items && o.items[0]?.recipe_name)}</p>
+                                            <p className="text-sm font-bold">{o.product_sku || (o.items && o.items[0]?.product_sku) || 'S/SKU'}</p>
+                                            <div className="mt-2 pt-2 border-t border-gray-300 flex justify-between items-center">
+                                                <span className="text-[10px] uppercase font-bold text-gray-500">Cantidad Total:</span>
+                                                <span className="text-xl font-black">{o.qty_requested ?? (o.items && o.items[0]?.qty_requested)} unid.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* SECCION 1: ALMACEN - INSUMOS */}
+                                    <div className="mb-8">
+                                        <div className="bg-black text-white p-2 mb-2 flex items-center gap-2">
+                                            <Package size={16} />
+                                            <h2 className="text-sm font-black uppercase tracking-widest">1. Picking de Almacén (Insumos requeridos)</h2>
+                                        </div>
+                                        {reqs.length === 0 ? (
+                                            <p className="text-xs text-gray-500 italic py-2 border border-dashed border-gray-300 text-center">Sin consumo directo en esta etapa</p>
+                                        ) : (
+                                            <>
+                                                <table className="w-full text-sm border-collapse border border-gray-300">
+                                                    <thead>
+                                                        <tr className="bg-gray-100">
+                                                            <th className="border border-gray-300 p-2 text-left font-black uppercase text-[10px]">SKU</th>
+                                                            <th className="border border-gray-300 p-2 text-left font-black uppercase text-[10px]">Descripción del Material</th>
+                                                            <th className="border border-gray-300 p-2 text-right font-black uppercase text-[10px] w-32">Cantidad</th>
+                                                            <th className="border border-gray-300 p-2 text-center font-black uppercase text-[10px] w-24">Entregado</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {reqs.map((item: any, i: number) => (
+                                                            <tr key={i} className="border-b border-gray-300">
+                                                                <td className="border border-gray-300 p-2 font-mono text-[10px]">{item.sku}</td>
+                                                                <td className="border border-gray-300 p-2 font-bold">{item.input_name} <span className="text-[9px] text-gray-500 block uppercase">{item.input_type === 'SE' ? 'Semielaborado' : 'Materia Prima'}</span></td>
+                                                                <td className="border border-gray-300 p-2 text-right font-black">{fmtQty(item.quantity, 3)} <span className="text-[9px] uppercase font-normal">{item.unit || 'unid'}</span></td>
+                                                                <td className="border border-gray-300 p-2 text-center">
+                                                                    <div className="w-6 h-6 border-2 border-gray-300 rounded mx-auto"></div>
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                                <div className="mt-4 flex justify-end gap-10 text-xs">
+                                                    <p>Firma Almacén: ____________________</p>
+                                                    <p>Firma Receptor: ____________________</p>
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    {/* SECCION 2: RUTA OPERATIVA (LABOR POR SECTOR) */}
+                                    <div className="mb-12">
+                                        <div className="bg-black text-white p-2 mb-4 flex items-center gap-2">
+                                            <Activity size={16} />
+                                            <h2 className="text-sm font-black uppercase tracking-widest">2. Ruta Operativa (Checklist de Producción)</h2>
+                                        </div>
+                                        
+                                        {labor.length === 0 ? (
+                                            <p className="text-xs text-gray-500 italic py-2 border border-dashed border-gray-300 text-center">Sin mano de obra directa</p>
+                                        ) : (
+                                            <div className="space-y-6">
+                                                {labor.map((lab: any, i: number) => (
+                                                    <div key={i} className="border-2 border-gray-800 rounded-lg p-4 break-inside-avoid">
+                                                        <div className="flex justify-between items-start border-b border-gray-300 pb-2 mb-3">
+                                                            <div>
+                                                                <p className="text-[10px] font-black uppercase tracking-widest text-gray-500">Sector / Proveedor</p>
+                                                                <p className="text-lg font-black uppercase">{lab.sector_name || 'Taller Interno'}</p>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <p className="text-[10px] font-black uppercase tracking-widest text-gray-500">Operación a realizar</p>
+                                                                <p className="text-base font-bold uppercase">{lab.labor_name}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex justify-between items-end">
+                                                            <div className="space-y-4 flex-1">
+                                                                <p className="text-sm font-bold">Unidades a procesar: <span className="font-black text-lg ml-2">{fmtQty(lab.scaled_quantity)} {lab.labor_unit || 'unid'}</span></p>
+                                                                <div className="flex items-center gap-4 pt-2">
+                                                                    <p className="text-xs">Fecha Recibido: ______/______/______</p>
+                                                                    <p className="text-xs">Fecha Terminado: ______/______/______</p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="w-48 text-center ml-8">
+                                                                <div className="border-b border-black mb-1 h-8"></div>
+                                                                <p className="text-[9px] font-black uppercase tracking-widest">Firma / Confirmación</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                  </div>
+                                </div>
+                            )})}
+
+                            {/* Footer de Impresion */}
+                            <div className="text-center text-[9px] text-gray-400 font-bold uppercase tracking-widest pt-8 pb-4">
+                                Documento Interno de Producción • SendaSoft ERP
+                            </div>
+                            </div>,
+                            document.body
+                        )}
+
+                    </div>
+                </div>
+            )}
+
+                         

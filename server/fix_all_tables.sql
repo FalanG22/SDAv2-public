@@ -1,0 +1,43 @@
+-- Agregar empresa_id a TODAS las tablas necesarias
+ALTER TABLE users ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE variants ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE providers ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE saleitems ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE prices ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Paletas_Colores ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Colors ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Curvas_Talles ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Sizes ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Taxonomies ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Brands ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Families ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE SubFamilies ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Lineas ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Grupos ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+ALTER TABLE Categories ADD COLUMN IF NOT EXISTS empresa_id INTEGER REFERENCES empresas(id);
+
+-- Actualizar todos los registros existentes a empresa_id = 1
+UPDATE users SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE customers SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE articles SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE variants SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE providers SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE sales SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE saleitems SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE payments SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE prices SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Paletas_Colores SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Colors SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Curvas_Talles SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Sizes SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Taxonomies SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Brands SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Families SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE SubFamilies SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Lineas SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Grupos SET empresa_id = 1 WHERE empresa_id IS NULL;
+UPDATE Categories SET empresa_id = 1 WHERE empresa_id IS NULL;

@@ -1,0 +1,48 @@
+diff --git a/server/src/routes/salesOrders.ts b/server/src/routes/salesOrders.ts
+index 1234567..abcdefg 100644
+--- a/server/src/routes/salesOrders.ts
++++ b/server/src/routes/salesOrders.ts
+@@ -79,7 +79,7 @@ router.get('/:id', checkPermission('sales'), async (req: Request, res: Response) =
+             SELECT soi.*, v.barcode, a.sku, a.name as article_name, 
+                    col.name as color_name, sz.code as size_code,
+-                   (v.stockquantity - COALESCE(v.stock_reserved, 0)) as stock_available,
++                   COALESCE((SELECT SUM(quantity) FROM stock_by_warehouse WHERE variant_id = v.id), 0) - COALESCE(v.stock_reserved, 0) as stock_available,
+                    loc.aisle, loc.bay, loc.level, loc.code as location_code
+             FROM sale_order_items soi
+             LEFT JOIN variants v ON soi.variant_id = v.id
+@@ -119,7 +119,7 @@ router.post('/', async (req: Request, res: Response) => {
+         for (const item of items) {
+             const variantRes = await query(
+                 `SELECT 
+-                    v.stockquantity, COALESCE(v.stock_reserved, 0) as stock_reserved, 
++                    COALESCE((SELECT SUM(quantity) FROM stock_by_warehouse WHERE variant_id = v.id), 0) as stock_quantity,
++                    COALESCE(v.stock_reserved, 0) as stock_reserved, 
+                     (SELECT price FROM prices WHERE variantid = v.id AND empresa_id = $2 LIMIT 1) as "dbPrice",
+                     a.comportamiento, a.isservice
+              FROM variants v 
+@@ -142,7 +142,7 @@ router.post('/', async (req: Request, res: Response) => {
+                 subtotal: subtotal,
+                 stock_available: v.stockquantity - (v.stock_reserved || 0),
++                stock_available: v.stock_quantity - (v.stock_reserved || 0),
+                 is_service: v.comportamiento === 'Servicio' || v.isservice === true
+             });
+         }
+@@ -163,8 +163,8 @@ router.post('/', async (req: Request, res: Response) => {
+             if (auto_confirm) {
+                 // Descontar stock directamente
+                 await query(
+-                    'UPDATE variants SET stockquantity = stockquantity - $1 WHERE id = $2',
+-                    [item.quantity, item.variant_id]
++                    `SELECT move_stock(${empresaId}, ${item.variant_id}, NULL, ${item.quantity}, (SELECT get_warehouse_for_pos(${empresaId}, ${item.variant_id})), NULL, ${(req as any).user?.id || 1}, 'Venta Orden', 'Salida') AS done`
+                 );
+             } else {
+                 // Reservar stock
+@@ -230,7 +230,7 @@ router.put('/:id/cancel', checkPermission('sales'), async (req: Request, res: Response) => {
+         // Si estaba confirmado, restaurar stock
+         if (order.status === 'confirmed' || order.status === 'shipped') {
+             for (const item of items.rows) {
+-                await query('UPDATE variants SET stockquantity = stockquantity + $1 WHERE id = $2', [item.quantity, item.variant_id]);
++                await query(`SELECT move_stock(${empresaId}, ${item.variant_id}, NULL, ${item.quantity}, (SELECT get_warehouse_for_pos(${empresaId}, ${item.variant_id})), NULL, ${(req as any).user?.id || 1}, 'Cancelar Pedido', 'Entrada') AS done`);
+             }
+         }
+         

@@ -1,0 +1,43 @@
+{
+  "po": [
+    {
+      "id": 1,
+      "ordernumber": "OC-000001",
+      "providerid": 2,
+      "status": "Pending",
+      "empresa_id": 1
+    },
+    {
+      "id": 2,
+      "ordernumber": "OC-000002",
+      "providerid": 2,
+      "status": "Pending",
+      "empresa_id": 1
+    },
+    {
+      "id": 3,
+      "ordernumber": "OC-000003",
+      "providerid": 2,
+      "status": "Pending",
+      "empresa_id": 1
+    }
+  ],
+  "providers": [
+    {
+      "id": 1,
+      "name": "Proveedor Demo"
+    },
+    {
+      "id": 2,
+      "name": "Proveedor FOSCHIA"
+    },
+    {
+      "id": 3,
+      "name": "Proveedor Demo"
+    },
+    {
+      "id": 5,
+      "name": "Insumos Gardel SRL"
+    }
+  ]
+}

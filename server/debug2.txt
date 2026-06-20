@@ -1,0 +1,11 @@
+ReferenceError: DOMMatrix is not defined
+    at Module.<anonymous> (C:\APP\TALLECOLOR\server\node_modules\pdf-parse\node_modules\pdfjs-dist\legacy\build\pdf.mjs:15620:22)
+    at Module._compile (node:internal/modules/cjs/loader:1103:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1157:10)
+    at Object.require.extensions.<computed> [as .js] (C:\APP\TALLECOLOR\server\node_modules\ts-node\src\index.ts:1608:43)
+    at Module.load (node:internal/modules/cjs/loader:981:32)
+    at Function.Module._load (node:internal/modules/cjs/loader:822:12)
+    at Module.require (node:internal/modules/cjs/loader:1005:19)
+    at require (node:internal/modules/cjs/helpers:102:18)
+    at Object.<anonymous> (C:\APP\TALLECOLOR\server\src\routes\import.ts:14:18)
+    at Module._compile (node:internal/modules/cjs/loader:1103:14)

@@ -1,0 +1,122 @@
+{
+  "columns": [
+    {
+      "column_name": "id",
+      "is_nullable": "NO",
+      "column_default": "nextval('purchaseitems_id_seq'::regclass)"
+    },
+    {
+      "column_name": "purchaseid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "empresa_id",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "description",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "quantity",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "unitprice",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "ivarate",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "ivaamount",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "linetotal",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "variantid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "receivedquantity",
+      "is_nullable": "YES",
+      "column_default": "0"
+    },
+    {
+      "column_name": "input_id",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  ],
+  "constraints": [
+    {
+      "conname": "purchaseitems_variantid_fkey",
+      "pg_get_constraintdef": "FOREIGN KEY (variantid) REFERENCES variants(id)"
+    },
+    {
+      "conname": "purchaseitems_input_id_fkey",
+      "pg_get_constraintdef": "FOREIGN KEY (input_id) REFERENCES inputs(id) ON DELETE SET NULL"
+    },
+    {
+      "conname": "purchaseitems_id_not_null",
+      "pg_get_constraintdef": "NOT NULL id"
+    },
+    {
+      "conname": "purchaseitems_purchaseid_not_null",
+      "pg_get_constraintdef": "NOT NULL purchaseid"
+    },
+    {
+      "conname": "purchaseitems_empresa_id_not_null",
+      "pg_get_constraintdef": "NOT NULL empresa_id"
+    },
+    {
+      "conname": "purchaseitems_description_not_null",
+      "pg_get_constraintdef": "NOT NULL description"
+    },
+    {
+      "conname": "purchaseitems_quantity_not_null",
+      "pg_get_constraintdef": "NOT NULL quantity"
+    },
+    {
+      "conname": "purchaseitems_unitprice_not_null",
+      "pg_get_constraintdef": "NOT NULL unitprice"
+    },
+    {
+      "conname": "purchaseitems_ivarate_not_null",
+      "pg_get_constraintdef": "NOT NULL ivarate"
+    },
+    {
+      "conname": "purchaseitems_ivaamount_not_null",
+      "pg_get_constraintdef": "NOT NULL ivaamount"
+    },
+    {
+      "conname": "purchaseitems_linetotal_not_null",
+      "pg_get_constraintdef": "NOT NULL linetotal"
+    },
+    {
+      "conname": "purchaseitems_pkey",
+      "pg_get_constraintdef": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "purchaseitems_purchaseid_fkey",
+      "pg_get_constraintdef": "FOREIGN KEY (purchaseid) REFERENCES purchases(id) ON DELETE CASCADE"
+    },
+    {
+      "conname": "fk_empresa_items",
+      "pg_get_constraintdef": "FOREIGN KEY (empresa_id) REFERENCES empresas(id)"
+    }
+  ]
+}

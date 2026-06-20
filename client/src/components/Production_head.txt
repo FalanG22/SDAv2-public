@@ -1,0 +1,40 @@
+import { useState, useEffect, useMemo } from 'react';
+import { api } from '../services/api';
+import {
+    Plus, Trash2, Edit2, Check, X, Search,
+    Package, BookOpen, Factory, AlertTriangle, ArrowRight, Save
+} from 'lucide-react';
+
+interface Input {
+    id: number;
+    name: string;
+    unit: string;
+    stockquantity: string | number;
+    minstock: string | number;
+    cost: string | number;
+    notes: string;
+    type?: string;
+    allow_negative_stock?: boolean;
+    sku?: string;
+    warehouse_id?: number;
+    warehouse_name?: string;
+    warehouse_type?: string;
+    conversion_cost?: number;
+}
+
+interface RecipeItem {
+    id?: number;
+    inputid?: number | null;
+    input_name?: string;
+    unit?: string;
+    cost?: number;
+    child_recipeid?: number | null;
+    child_recipe_name?: string;
+    child_batch?: number;
+    quantity: number | string;
+}
+
+interface Recipe {
+    id?: number;
+    name: string;
+    variantid?: number | null;

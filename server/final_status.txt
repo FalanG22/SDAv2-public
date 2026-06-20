@@ -1,0 +1,7 @@
+﻿[dotenv@17.3.1] injecting env (6) from .env -- tip: ÔÜÖ´©Å  specify custom .env file path with { path: '/custom/path/.env' }
+Final constraints:
+- recipe_labor_id_not_null: NOT NULL id
+- fk_recipe_labor_recipe: FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
+- fk_recipe_labor_operation: FOREIGN KEY (labor_id) REFERENCES labor_operations(id) ON DELETE CASCADE
+- fk_recipe_labor_empresa: FOREIGN KEY (empresa_id) REFERENCES empresas(id) ON DELETE CASCADE
+- recipe_labor_recipe_id_labor_id_key: UNIQUE (recipe_id, labor_id)

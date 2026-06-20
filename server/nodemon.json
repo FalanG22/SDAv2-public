@@ -1,0 +1,10 @@
+{
+  "watch": ["src", ".env"],
+  "ext": "ts,json",
+  "ignore": [
+    "src/**/*.spec.ts",
+    "afip_tickets/**",
+    "node_modules/**"
+  ],
+  "exec": "ts-node src/index.ts"
+}

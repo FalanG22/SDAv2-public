@@ -1,0 +1,74 @@
+{
+  "columns": [
+    {
+      "column_name": "id",
+      "is_nullable": "NO",
+      "column_default": "nextval('provider_prices_id_seq'::regclass)"
+    },
+    {
+      "column_name": "empresa_id",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "providerid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "variantid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "price",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "validfrom",
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "column_name": "notes",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "input_id",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  ],
+  "constraints": [
+    {
+      "conname": "provider_prices_id_not_null",
+      "pg_get_constraintdef": "NOT NULL id"
+    },
+    {
+      "conname": "provider_prices_empresa_id_not_null",
+      "pg_get_constraintdef": "NOT NULL empresa_id"
+    },
+    {
+      "conname": "provider_prices_providerid_not_null",
+      "pg_get_constraintdef": "NOT NULL providerid"
+    },
+    {
+      "conname": "provider_prices_variantid_not_null",
+      "pg_get_constraintdef": "NOT NULL variantid"
+    },
+    {
+      "conname": "provider_prices_price_not_null",
+      "pg_get_constraintdef": "NOT NULL price"
+    },
+    {
+      "conname": "provider_prices_pkey",
+      "pg_get_constraintdef": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "provider_prices_input_id_fkey",
+      "pg_get_constraintdef": "FOREIGN KEY (input_id) REFERENCES inputs(id) ON DELETE SET NULL"
+    }
+  ]
+}

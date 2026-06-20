@@ -1,0 +1,36 @@
+=== DESGLOSE DE COSTOS ORDEN #76 Y SUB-??RDENES ===
+
+---------------------------------------------------------
+ORDEN #76 [ORDEN PADRE PT] - Estado: Completada
+ESTIMADO: $7604.00 | REAL: $18004.00
+
+  Producto: REMERA-PT-L | Producido: 1.000
+    > MATERIALES (INSUMOS):
+    > MANO DE OBRA (OPERACIONES):
+      - costura 3: 1 x $400.0000 x Escala 1.00 = $400.00
+    > SEMI-ELABORADOS (SE):
+      - FRE-SE01: 1.0000 x ($2740 + $5000 conv.) x Escala 1.00 = $7740.00
+      - DOR-SE01: 1.0000 x ($8364 + $1500 conv.) x Escala 1.00 = $9864.00
+
+---------------------------------------------------------
+ORDEN #78 [SUB-ORDEN SE] - Estado: Completada
+ESTIMADO: $1840.00 | REAL: $2740.00
+
+  Producto: FRE-SE01 | Producido: 1.000
+    > MATERIALES (INSUMOS):
+      - Hilo Rojo BK1: 3.0000 x $632.00 x Escala 1.00 = $1896.00
+      - Tela Roja BK1: 2.0000 x $222.00 x Escala 1.00 = $444.00
+    > MANO DE OBRA (OPERACIONES):
+      - costura 3: 1 x $400.0000 x Escala 1.00 = $400.00
+
+---------------------------------------------------------
+ORDEN #77 [SUB-ORDEN SE] - Estado: Completada
+ESTIMADO: $5364.00 | REAL: $8364.00
+
+  Producto: DOR-SE01 | Producido: 1.000
+    > MATERIALES (INSUMOS):
+      - Tela Roja BK1: 2.0000 x $222.00 x Escala 1.00 = $444.00
+      - Hilo Rojo BK1: 10.0000 x $632.00 x Escala 1.00 = $6320.00
+    > MANO DE OBRA (OPERACIONES):
+      - Costura2: 3 x $500.0000 x Escala 1.00 = $1500.00
+      - Costura externa: 1 x $100.0000 x Escala 1.00 = $100.00
